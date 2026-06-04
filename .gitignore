@@ -1,0 +1,41 @@
+# Backend (Maven)
+dailyroutine_Backend/target/
+dailyroutine_Backend/.idea/
+dailyroutine_Backend/*.iml
+dailyroutine_Backend/.classpath
+dailyroutine_Backend/.project
+dailyroutine_Backend/.settings/
+
+# Frontend (Flutter)
+dailyroutine_Frontend/build/
+dailyroutine_Frontend/.dart_tool/
+dailyroutine_Frontend/.flutter-plugins
+dailyroutine_Frontend/.flutter-plugins-dependencies
+dailyroutine_Frontend/pubspec.lock
+dailyroutine_Frontend/.packages
+dailyroutine_Frontend/.idea/
+dailyroutine_Frontend/*.iml
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# OS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Environment
+.env
+.env.local
+
+# Logs
+*.log
