@@ -4,13 +4,17 @@ import com.karthick.dailyroutine.dto.LoginRequest;
 import com.karthick.dailyroutine.entity.User;
 import com.karthick.dailyroutine.repository.UserRepository;
 import com.karthick.dailyroutine.security.JwtUtil;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;        // 👈 Add this
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Map;                                  // 👈 Add this
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -26,21 +30,28 @@ public class AuthController {
     private BCryptPasswordEncoder passwordEncoder;
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody LoginRequest request) {
+    public ResponseEntity<?> login(@Valid @RequestBody LoginDto request) {
 
-        User user = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(() -> new RuntimeException("User not found"));
+        var userOptional = userRepository.findByEmail(request.email());
 
-        if (passwordEncoder.matches(request.getPassword(), user.getPassword())) {
-            String token = jwtUtil.generateToken(user.getEmail());
-            return ResponseEntity.ok(Map.of("token", token));
+        if (userOptional.isEmpty()
+                || !passwordEncoder.matches(request.password(), userOptional.get().getPassword())) {
+            return ResponseEntity.status(401)
+                    .body(Map.of("error", "Invalid credentials"));
         }
 
-        return ResponseEntity.status(401).body(Map.of("error", "Invalid credentials"));
+        User user = userOptional.get();
+        String token = jwtUtil.generateToken(user.getEmail());
+        return ResponseEntity.ok(Map.of("token", token));
     }
 
     @GetMapping("/test")
     public String test() {
         return "Auth working";
     }
+
+    public record LoginDto(
+            @NotBlank @Email String email,
+            @NotBlank @Size(min = 1, max = 128) String password
+    ) {}
 }

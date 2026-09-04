@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/api_service.dart';
+import '../theme/app_theme.dart';
 import 'login_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -47,11 +48,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
         title: const Text("Profile",
             style: TextStyle(fontWeight: FontWeight.bold)),
         backgroundColor: Colors.white,
-        foregroundColor: Colors.black,
+        foregroundColor: const Color(0xFF1A1A2E),
         elevation: 0,
         actions: [
           IconButton(
-            icon: const Icon(Icons.logout, color: Colors.red),
+            icon: const Icon(Icons.logout, color: AppColors.danger),
             onPressed: logout,
             tooltip: "Logout",
           ),
@@ -72,13 +73,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
               // ── Avatar + Name ──────────────────────
               CircleAvatar(
                 radius: 48,
-                backgroundColor: Colors.indigo.shade100,
+                backgroundColor: AppColors.primary.withValues(alpha: 0.1),
                 child: Text(
                   _initials(profile!['name'] ?? ''),
                   style: const TextStyle(
                     fontSize: 32,
                     fontWeight: FontWeight.bold,
-                    color: Colors.indigo,
+                    color: AppColors.primary,
                   ),
                 ),
               ),
@@ -197,7 +198,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     fontSize: 24, fontWeight: FontWeight.bold)),
             Text(label,
                 style: TextStyle(
-                    color: Colors.grey.shade700, fontSize: 12)),
+                    color: Colors.grey.shade600, fontSize: 12)),
           ],
         ),
       ),
@@ -260,7 +261,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               minHeight: 12,
               backgroundColor: Colors.grey.shade200,
               valueColor:
-              const AlwaysStoppedAnimation<Color>(Colors.indigo),
+              const AlwaysStoppedAnimation<Color>(AppColors.primary),
             ),
           ),
         ],

@@ -20,6 +20,9 @@ public class Streak {
 
     private LocalDate lastCompletedDate;
 
+    @Transient
+    private boolean freezeUsed;
+
     @OneToOne
     @JoinColumn(name = "user_id")
     @JsonIgnore

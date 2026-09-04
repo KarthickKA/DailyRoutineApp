@@ -24,13 +24,24 @@ public class StreakService {
         streak.setUser(user);
 
         LocalDate today = LocalDate.now();
+        LocalDate last = streak.getLastCompletedDate();
 
-        if (streak.getLastCompletedDate() != null && streak.getLastCompletedDate().plusDays(1).equals(today)){
-            streak.setCurrentStreak(
-                    streak.getCurrentStreak() + 1
-            );
-        } else if (streak.getLastCompletedDate() == null || !streak.getLastCompletedDate().equals(today)) {
+        if (last == null) {
             streak.setCurrentStreak(1);
+        } else if (last.equals(today)) {
+            // already completed today — no change
+        } else if (last.plusDays(1).equals(today)) {
+            streak.setCurrentStreak(streak.getCurrentStreak() + 1);
+        } else {
+            // missed one or more days
+            if (user.getStreakFreezes() > 0) {
+                // streak freeze saves the day 🔥🔒
+                user.setStreakFreezes(user.getStreakFreezes() - 1);
+                userRepository.save(user);
+                streak.setFreezeUsed(true);
+            } else {
+                streak.setCurrentStreak(1);
+            }
         }
 
         if (streak.getCurrentStreak() > streak.getLongestStreak()) {

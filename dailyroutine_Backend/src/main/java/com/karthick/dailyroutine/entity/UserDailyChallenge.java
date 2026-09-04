@@ -18,6 +18,9 @@ public class UserDailyChallenge {
     private LocalDate assignedDate;
     private Boolean completed = false;
 
+    // one-line "what did you actually do?" note, kept as the user's own win log
+    private String reflection;
+
     @ManyToOne
     @JoinColumn(name = "user_id")
     @JsonIgnore

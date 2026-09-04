@@ -70,4 +70,10 @@ public class DailyChallengeService {
         challenge.setCompleted(true);
         userChallengeRepository.save(challenge);
     }
+
+    public UserDailyChallenge getById(Long challengeId) {
+        return userChallengeRepository
+                .findById(challengeId)
+                .orElseThrow(() -> new RuntimeException("Challenge not found"));
+    }
 }

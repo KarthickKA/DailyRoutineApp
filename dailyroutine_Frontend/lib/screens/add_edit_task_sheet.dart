@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/task_model.dart';
 import '../services/api_service.dart';
+import '../theme/app_theme.dart';
 
 class AddEditTaskSheet extends StatefulWidget {
   final Task? task; // null = Add, non-null = Edit
@@ -138,7 +139,7 @@ class _AddEditTaskSheetState extends State<AddEditTaskSheet> {
             child: ElevatedButton(
               onPressed: isSaving ? null : save,
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.indigo,
+                backgroundColor: AppColors.primary,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
