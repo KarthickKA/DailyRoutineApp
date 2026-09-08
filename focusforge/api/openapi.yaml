@@ -1,0 +1,836 @@
+openapi: 3.0.3
+info:
+  title: FocusForge API
+  version: 1.0.0
+  description: REST API contract for the FocusForge productivity SaaS.
+servers:
+  - url: https://api.focusforge.app/v1
+    description: Production
+  - url: https://staging-api.focusforge.app/v1
+    description: Staging
+security:
+  - bearerAuth: []
+tags:
+  - name: Auth
+  - name: User
+  - name: Today
+  - name: Habits
+  - name: Goals
+  - name: Tasks
+  - name: Focus
+  - name: Journal
+  - name: Mood
+  - name: Learning
+  - name: AI
+  - name: Challenges
+  - name: Gamification
+  - name: Notifications
+  - name: Billing
+  - name: Analytics
+  - name: Admin
+paths:
+  /auth/register:
+    post:
+      tags: [Auth]
+      security: []
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+  /auth/login:
+    post:
+      tags: [Auth]
+      security: []
+      summary: Login with email and password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Authenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+  /auth/refresh:
+    post:
+      tags: [Auth]
+      security: []
+      summary: Rotate refresh token and issue a new access token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refreshToken]
+              properties:
+                refreshToken:
+                  type: string
+      responses:
+        '200':
+          description: Token refreshed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Logout current session
+      responses:
+        '204':
+          description: Logged out
+  /users/me:
+    get:
+      tags: [User]
+      summary: Get current user profile
+      responses:
+        '200':
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+    patch:
+      tags: [User]
+      summary: Update current user profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProfileRequest'
+      responses:
+        '200':
+          description: Updated profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+  /onboarding/complete:
+    post:
+      tags: [User]
+      summary: Complete onboarding and create starter plan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OnboardingRequest'
+      responses:
+        '200':
+          description: Starter plan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TodayDashboard'
+  /today:
+    get:
+      tags: [Today]
+      summary: Get today's personalized dashboard
+      responses:
+        '200':
+          description: Today dashboard
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TodayDashboard'
+  /habits:
+    get:
+      tags: [Habits]
+      summary: List habits
+      responses:
+        '200':
+          description: Habits
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Habit'
+    post:
+      tags: [Habits]
+      summary: Create habit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateHabitRequest'
+      responses:
+        '201':
+          description: Created habit
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Habit'
+  /habits/{habitId}/checkins:
+    post:
+      tags: [Habits]
+      summary: Check in or skip a habit
+      parameters:
+        - $ref: '#/components/parameters/HabitId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HabitCheckinRequest'
+      responses:
+        '201':
+          description: Check-in recorded
+  /goals:
+    get:
+      tags: [Goals]
+      summary: List goals
+      responses:
+        '200':
+          description: Goals
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Goal'
+    post:
+      tags: [Goals]
+      summary: Create goal
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateGoalRequest'
+      responses:
+        '201':
+          description: Created goal
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Goal'
+  /tasks:
+    get:
+      tags: [Tasks]
+      summary: List tasks
+      parameters:
+        - in: query
+          name: date
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Tasks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Task'
+    post:
+      tags: [Tasks]
+      summary: Create task
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTaskRequest'
+      responses:
+        '201':
+          description: Created task
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+  /tasks/{taskId}/complete:
+    post:
+      tags: [Tasks]
+      summary: Complete a task
+      parameters:
+        - $ref: '#/components/parameters/TaskId'
+      responses:
+        '200':
+          description: Completed task
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+  /focus-sessions:
+    post:
+      tags: [Focus]
+      summary: Start a focus session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StartFocusSessionRequest'
+      responses:
+        '201':
+          description: Focus session started
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FocusSession'
+  /focus-sessions/{sessionId}/complete:
+    post:
+      tags: [Focus]
+      summary: Complete a focus session
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompleteFocusSessionRequest'
+      responses:
+        '200':
+          description: Completed focus session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FocusSession'
+  /journal/entries:
+    get:
+      tags: [Journal]
+      summary: List journal entries
+      responses:
+        '200':
+          description: Journal entries
+    post:
+      tags: [Journal]
+      summary: Create or update journal entry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JournalEntryRequest'
+      responses:
+        '200':
+          description: Saved entry
+  /mood-logs:
+    post:
+      tags: [Mood]
+      summary: Log mood
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MoodLogRequest'
+      responses:
+        '201':
+          description: Mood logged
+  /learning/skills:
+    get:
+      tags: [Learning]
+      summary: List learning skills
+      responses:
+        '200':
+          description: Skills
+    post:
+      tags: [Learning]
+      summary: Create learning skill
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateSkillRequest'
+      responses:
+        '201':
+          description: Skill created
+  /ai/daily-tasks/generate:
+    post:
+      tags: [AI]
+      summary: Generate AI daily tasks
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenerateDailyTasksRequest'
+      responses:
+        '200':
+          description: AI task suggestions
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  generationId:
+                    type: string
+                    format: uuid
+                  tasks:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Task'
+  /ai/coach/messages:
+    post:
+      tags: [AI]
+      summary: Send a message to the AI coach
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [message]
+              properties:
+                message:
+                  type: string
+                  maxLength: 2000
+      responses:
+        '200':
+          description: Coach response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  suggestions:
+                    type: array
+                    items:
+                      type: string
+  /challenges:
+    get:
+      tags: [Challenges]
+      summary: Discover challenges
+      responses:
+        '200':
+          description: Challenges
+    post:
+      tags: [Challenges]
+      summary: Create challenge
+      responses:
+        '201':
+          description: Challenge created
+  /challenges/{challengeId}/join:
+    post:
+      tags: [Challenges]
+      summary: Join challenge
+      parameters:
+        - $ref: '#/components/parameters/ChallengeId'
+      responses:
+        '204':
+          description: Joined
+  /gamification/me:
+    get:
+      tags: [Gamification]
+      summary: Get current user's XP, level, streaks, and badges
+      responses:
+        '200':
+          description: Gamification profile
+  /notifications/preferences:
+    get:
+      tags: [Notifications]
+      summary: Get notification preferences
+      responses:
+        '200':
+          description: Preferences
+    put:
+      tags: [Notifications]
+      summary: Update notification preferences
+      responses:
+        '200':
+          description: Updated preferences
+  /billing/subscription:
+    get:
+      tags: [Billing]
+      summary: Get subscription
+      responses:
+        '200':
+          description: Subscription
+    post:
+      tags: [Billing]
+      summary: Start checkout or change plan
+      responses:
+        '200':
+          description: Checkout URL or subscription state
+  /analytics/me/weekly:
+    get:
+      tags: [Analytics]
+      summary: Get weekly personal analytics
+      responses:
+        '200':
+          description: Weekly analytics
+  /admin/users:
+    get:
+      tags: [Admin]
+      summary: Search users
+      parameters:
+        - in: query
+          name: q
+          schema:
+            type: string
+      responses:
+        '200':
+          description: User search results
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    HabitId:
+      in: path
+      name: habitId
+      required: true
+      schema:
+        type: string
+        format: uuid
+    TaskId:
+      in: path
+      name: taskId
+      required: true
+      schema:
+        type: string
+        format: uuid
+    SessionId:
+      in: path
+      name: sessionId
+      required: true
+      schema:
+        type: string
+        format: uuid
+    ChallengeId:
+      in: path
+      name: challengeId
+      required: true
+      schema:
+        type: string
+        format: uuid
+  schemas:
+    RegisterRequest:
+      type: object
+      required: [email, password, displayName, timezone]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 10
+        displayName:
+          type: string
+        timezone:
+          type: string
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+    AuthResponse:
+      type: object
+      required: [accessToken, refreshToken, expiresInSeconds, user]
+      properties:
+        accessToken:
+          type: string
+        refreshToken:
+          type: string
+        expiresInSeconds:
+          type: integer
+          example: 900
+        user:
+          $ref: '#/components/schemas/UserProfile'
+    UserProfile:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+        displayName:
+          type: string
+        timezone:
+          type: string
+        plan:
+          type: string
+        persona:
+          type: string
+    UpdateProfileRequest:
+      type: object
+      properties:
+        displayName:
+          type: string
+        timezone:
+          type: string
+        coachTone:
+          type: string
+    OnboardingRequest:
+      type: object
+      required: [persona, goals, focusStyle, coachTone]
+      properties:
+        persona:
+          type: string
+        goals:
+          type: array
+          items:
+            type: string
+        focusStyle:
+          type: string
+        coachTone:
+          type: string
+        dailyPlanningTime:
+          type: string
+          example: '08:00'
+    TodayDashboard:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        aiTopTask:
+          $ref: '#/components/schemas/Task'
+        habits:
+          type: array
+          items:
+            $ref: '#/components/schemas/Habit'
+        goals:
+          type: array
+          items:
+            $ref: '#/components/schemas/Goal'
+        metrics:
+          type: object
+    Habit:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        category:
+          type: string
+        active:
+          type: boolean
+        currentStreak:
+          type: integer
+    CreateHabitRequest:
+      type: object
+      required: [title, frequencyRule]
+      properties:
+        title:
+          type: string
+        category:
+          type: string
+        goalId:
+          type: string
+          format: uuid
+        frequencyRule:
+          type: object
+        reminderTime:
+          type: string
+    HabitCheckinRequest:
+      type: object
+      required: [checkinDate]
+      properties:
+        checkinDate:
+          type: string
+          format: date
+        completed:
+          type: boolean
+          default: true
+        skipped:
+          type: boolean
+          default: false
+        note:
+          type: string
+    Goal:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        status:
+          type: string
+        progressPercent:
+          type: number
+    CreateGoalRequest:
+      type: object
+      required: [title]
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+        targetDate:
+          type: string
+          format: date
+        generateMilestones:
+          type: boolean
+    Task:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+        dueDate:
+          type: string
+          format: date
+        estimatedMinutes:
+          type: integer
+        source:
+          type: string
+    CreateTaskRequest:
+      type: object
+      required: [title]
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        goalId:
+          type: string
+          format: uuid
+        dueDate:
+          type: string
+          format: date
+        estimatedMinutes:
+          type: integer
+    StartFocusSessionRequest:
+      type: object
+      required: [plannedMinutes]
+      properties:
+        taskId:
+          type: string
+          format: uuid
+        goalId:
+          type: string
+          format: uuid
+        mode:
+          type: string
+          enum: [POMODORO, DEEP_WORK, CUSTOM]
+        plannedMinutes:
+          type: integer
+    CompleteFocusSessionRequest:
+      type: object
+      required: [actualMinutes, completed]
+      properties:
+        actualMinutes:
+          type: integer
+        completed:
+          type: boolean
+        distractionCount:
+          type: integer
+        note:
+          type: string
+    FocusSession:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        plannedMinutes:
+          type: integer
+        actualMinutes:
+          type: integer
+        startedAt:
+          type: string
+          format: date-time
+        endedAt:
+          type: string
+          format: date-time
+        completed:
+          type: boolean
+    JournalEntryRequest:
+      type: object
+      required: [entryDate, body]
+      properties:
+        entryDate:
+          type: string
+          format: date
+        title:
+          type: string
+        body:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        aiProcessingAllowed:
+          type: boolean
+    MoodLogRequest:
+      type: object
+      required: [moodScore]
+      properties:
+        moodScore:
+          type: integer
+          minimum: 1
+          maximum: 5
+        energyScore:
+          type: integer
+          minimum: 1
+          maximum: 5
+        stressScore:
+          type: integer
+          minimum: 1
+          maximum: 5
+        sleepQuality:
+          type: integer
+          minimum: 1
+          maximum: 5
+        tags:
+          type: array
+          items:
+            type: string
+        note:
+          type: string
+    CreateSkillRequest:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+        goalId:
+          type: string
+          format: uuid
+        targetLevel:
+          type: string
+    GenerateDailyTasksRequest:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        availableMinutes:
+          type: integer
+        includeMoodContext:
+          type: boolean
+          default: true
+

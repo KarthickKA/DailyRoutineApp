@@ -1,0 +1,17 @@
+# FocusForge local build output
+backend/focusforge-api/target/
+backend/focusforge-api/.m2/
+
+# Flutter generated/cache files
+frontend/focusforge_app/.dart_tool/
+frontend/focusforge_app/.pub-cache/
+frontend/focusforge_app/.dart_appdata/
+frontend/focusforge_app/.dart_localappdata/
+frontend/focusforge_app/.flutter-plugins
+frontend/focusforge_app/.flutter-plugins-dependencies
+frontend/focusforge_app/build/
+
+# Local secrets
+.env
+.env.local
+

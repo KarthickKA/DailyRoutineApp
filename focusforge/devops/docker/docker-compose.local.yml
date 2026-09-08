@@ -1,0 +1,50 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: focusforge
+      POSTGRES_USER: focusforge
+      POSTGRES_PASSWORD: focusforge
+    ports:
+      - "5433:5432"
+    volumes:
+      - focusforge_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U focusforge"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6380:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: ../../backend/focusforge-api
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DATABASE_URL: jdbc:postgresql://postgres:5432/focusforge
+      DATABASE_USERNAME: focusforge
+      DATABASE_PASSWORD: focusforge
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      FOCUSFORGE_JWT_SECRET: focusforge-local-compose-secret-32-chars
+      FOCUSFORGE_ALLOWED_ORIGINS: http://localhost:3000,http://localhost:8080,http://localhost:5173
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  focusforge_postgres:
+

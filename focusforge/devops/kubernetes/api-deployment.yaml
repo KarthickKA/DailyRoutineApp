@@ -1,0 +1,80 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: focusforge-api
+  labels:
+    app: focusforge-api
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: focusforge-api
+  template:
+    metadata:
+      labels:
+        app: focusforge-api
+    spec:
+      containers:
+        - name: api
+          image: ghcr.io/your-org/focusforge-api:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: prod
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: focusforge-secrets
+                  key: database-url
+            - name: DATABASE_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: focusforge-secrets
+                  key: database-username
+            - name: DATABASE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: focusforge-secrets
+                  key: database-password
+            - name: FOCUSFORGE_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: focusforge-secrets
+                  key: jwt-secret
+            - name: REDIS_HOST
+              value: focusforge-redis
+          readinessProbe:
+            httpGet:
+              path: /api/v1/actuator/health
+              port: 8080
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /api/v1/actuator/health
+              port: 8080
+            initialDelaySeconds: 45
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: focusforge-api
+spec:
+  type: ClusterIP
+  selector:
+    app: focusforge-api
+  ports:
+    - port: 80
+      targetPort: 8080
+

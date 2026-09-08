@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DailyRoutineApp - Knowledge Transfer Document</title>
+<style>
+:root { --accent:#6366f1; --accent2:#ec4899; --ink:#1f2937; --muted:#6b7280; --line:#e5e7eb; --code-bg:#f3f4f6; }
+* { box-sizing: border-box; }
+body { font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; color:var(--ink); line-height:1.6; margin:0; background:#fafafa; }
+.page { max-width:880px; margin:0 auto; padding:32px 40px 80px; background:#fff; }
+.hero { background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; border-radius:16px; padding:32px 36px; margin-bottom:28px; }
+.hero h1 { margin:0 0 8px; font-size:28px; letter-spacing:.3px; }
+.hero p { margin:4px 0; color:rgba(255,255,255,.92); font-size:14px; }
+.badge { display:inline-block; background:rgba(255,255,255,.18); border-radius:20px; padding:3px 12px; font-size:12px; margin:6px 8px 0 0; }
+h2 { font-size:22px; margin:36px 0 14px; padding-bottom:8px; border-bottom:3px solid var(--accent); color:#111827; }
+h3 { font-size:17px; margin:24px 0 8px; color:var(--accent); }
+h4 { font-size:15px; margin:18px 0 6px; color:#111827; }
+p { margin:8px 0; }
+ul, ol { margin:8px 0; padding-left:24px; }
+li { margin:4px 0; }
+a { color:var(--accent); text-decoration:none; }
+a:hover { text-decoration:underline; }
+code { font-family:"Cascadia Code",Consolas,"Courier New",monospace; background:var(--code-bg); padding:2px 6px; border-radius:5px; font-size:13px; }
+pre { background:#1f2937; color:#e5e7eb; padding:14px 16px; border-radius:10px; overflow-x:auto; font-size:13px; line-height:1.55; }
+pre code { background:none; color:inherit; padding:0; font-size:13px; }
+table { border-collapse:collapse; width:100%; margin:12px 0; font-size:14px; }
+th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+th { background:#eef2ff; color:#111827; }
+tr:nth-child(even) td { background:#fafafa; }
+.toc { background:#f8fafc; border:1px solid var(--line); border-radius:12px; padding:16px 22px; margin:20px 0 30px; }
+.toc h2 { border:none; margin:0 0 10px; font-size:16px; color:#111827; }
+.toc ol { margin:0; padding-left:22px; columns:2; column-gap:32px; }
+.toc a { color:var(--ink); }
+.toc a:hover { color:var(--accent); }
+.note { background:#eef2ff; border-left:4px solid var(--accent); border-radius:0 8px 8px 0; padding:10px 16px; margin:12px 0; font-size:14px; }
+blockquote { border-left:4px solid var(--accent); background:#eef2ff; margin:12px 0; padding:10px 16px; border-radius:0 8px 8px 0; color:#374151; }
+.footer { margin-top:48px; padding-top:16px; border-top:1px solid var(--line); color:var(--muted); font-size:13px; text-align:center; }
+@media print {
+  body { background:#fff; }
+  .page { max-width:none; padding:0; }
+  .hero { border-radius:0; }
+  pre { white-space:pre-wrap; }
+  h2 { break-after:avoid; }
+  table, pre, .toc { break-inside:avoid; }
+  a { color:var(--ink); }
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="hero">
+    <h1>DailyRoutineApp - Knowledge Transfer (KT)</h1>
+    <p><strong>Audience:</strong> developers taking over or extending the project</p>
+    <p><strong>Version:</strong> 3.0 &nbsp;&middot;&nbsp; <strong>Last updated:</strong> 2026-08-16</p>
+    <p>
+      <span class="badge">Spring Boot + Java 21</span>
+      <span class="badge">Flutter + Dart</span>
+      <span class="badge">PostgreSQL</span>
+      <span class="badge">JWT Auth</span>
+      <span class="badge">Docker + docker-compose</span>
+    </p>
+  </div>
+
+<div class="toc"><h2>Table of Contents</h2><ol><li><a href="#v3-changelog-docker-deploy-session-expiry-handling-2026-08-16">v3 changelog (Docker deploy + session expiry handling, 2026-08-16)</a></li><li><a href="#whats-new">What's new</a></li><li><a href="#how-to-run-everything-pc-phone-on-same-wifi">How to run everything (PC + phone on same WiFi)</a></li><li><a href="#v2-changelog-ui-revamp-2026-08-14">v2 changelog (UI revamp, 2026-08-14)</a></li><li><a href="#whats-new_1">What's new</a></li><li><a href="#what-did-not-change">What did NOT change</a></li><li><a href="#why-this-matters-for-future-work">Why this matters for future work</a></li><li><a href="#table-of-contents">Table of Contents</a></li><li><a href="#1-what-this-document-is">1. What this document is</a></li><li><a href="#2-project-overview-mission">2. Project overview &amp; mission</a></li><li><a href="#3-architecture-at-a-glance">3. Architecture at a glance</a></li><li><a href="#4-tech-stack">4. Tech stack</a></li><li><a href="#5-repository-layout">5. Repository layout</a></li><li><a href="#6-backend-deep-dive">6. Backend deep-dive</a></li><li><a href="#61-layer-responsibilities">6.1 Layer responsibilities</a></li><li><a href="#62-security-configsecurityconfigjava-security">6.2 Security (<code>config/SecurityConfig.java</code>, <code>security/</code>)</a></li><li><a href="#63-xp-gems-engine-servicexpservicejava">6.3 XP &amp; gems engine (<code>service/XpService.java</code>)</a></li><li><a href="#64-streak-engine-servicestreakservicejava">6.4 Streak engine (<code>service/StreakService.java</code>)</a></li><li><a href="#65-quests-servicequestservicejava">6.5 Quests (<code>service/QuestService.java</code>)</a></li><li><a href="#66-badges-servicebadgeservicejava">6.6 Badges (<code>service/BadgeService.java</code>)</a></li><li><a href="#67-anti-cheat-honesty">6.7 Anti-cheat &amp; honesty</a></li><li><a href="#68-challenges-seeding">6.8 Challenges &amp; seeding</a></li><li><a href="#7-frontend-deep-dive">7. Frontend deep-dive</a></li><li><a href="#71-entry-navigation">7.1 Entry &amp; navigation</a></li><li><a href="#72-api-service-servicesapi_servicedart">7.2 API service (<code>services/api_service.dart</code>)</a></li><li><a href="#73-models">7.3 Models</a></li><li><a href="#74-theme-themeapp_themedart">7.4 Theme (<code>theme/app_theme.dart</code>)</a></li><li><a href="#75-reusable-widgets">7.5 Reusable widgets</a></li><li><a href="#76-screens-data-mapping">7.6 Screens → data mapping</a></li><li><a href="#8-data-model">8. Data model</a></li><li><a href="#9-authentication-flow">9. Authentication flow</a></li><li><a href="#10-business-rules-the-game">10. Business rules (the game)</a></li><li><a href="#11-endpoints-reference">11. Endpoints reference</a></li><li><a href="#12-gotchas-lessons-learned">12. Gotchas &amp; lessons learned</a></li><li><a href="#13-how-to-add-a-feature-end-to-end">13. How to add a feature end-to-end</a></li><li><a href="#14-how-to-build-run-test">14. How to build, run &amp; test</a></li><li><a href="#15-documentation-sync-rule">15. Documentation sync rule</a></li><li><a href="#151-adding-a-ui-feature-v2-conventions">15.1 Adding a UI feature (v2 conventions)</a></li></ol></div>
+
+<h1 id="dailyroutineapp-knowledge-transfer-kt-document">🧠 DailyRoutineApp — Knowledge Transfer (KT) Document</h1>
+<p><strong>Audience:</strong> developers taking over or extending the project.
+<strong>Version:</strong> 3.0 · <strong>Last updated:</strong> 2026-08-16
+<strong>Related docs:</strong> <a href="README.md"><code>README.md</code></a> (setup/API) · <a href="USER_MANUAL.md"><code>USER_MANUAL.md</code></a> (user-facing)</p>
+<hr>
+<h2 id="v3-changelog-docker-deploy-session-expiry-handling-2026-08-16">v3 changelog (Docker deploy + session expiry handling, 2026-08-16)</h2>
+<p>This release makes the app <strong>runnable on a physical phone without any cloud hosting</strong> and fixes the silent "everything loads, nothing works" failure after the JWT expires.</p>
+<h3 id="whats-new">What's new</h3>
+<ul>
+<li><strong>Docker deployment for the backend:</strong> <code>dailyroutine_Backend/Dockerfile</code> (multi-stage Maven build → JRE runtime image) + <code>docker-compose.yml</code> (PostgreSQL + app, health-gated startup, named volume for DB data). Run with <code>docker compose up -d --build</code> — no local Java/Postgres needed.</li>
+<li><strong>Android manifest:</strong> added <code>INTERNET</code> permission to <code>main/AndroidManifest.xml</code> (was debug/profile only), so release APKs can reach the backend. <code>usesCleartextTraffic="true"</code> already present for LAN HTTP.</li>
+<li><strong>Session expiry handling (the big bug fix):</strong> the JWT lives <strong>1 hour</strong> (<code>JwtUtil.java</code>), but the app stored the token and never checked it — every authenticated call silently failed after expiry (home rendered, but profile/tasks/add all broke).</li>
+<li><code>ApiService._send(...)</code> now wraps every authenticated request; on <strong>401</strong> it clears the token and fires <code>ApiService.sessionExpired</code> (a <code>ValueNotifier</code>).</li>
+<li><code>HomeShell</code> listens to <code>sessionExpired</code> and auto-navigates to <code>LoginScreen</code> (fade transition, stack cleared).</li>
+<li><code>SplashScreen</code> now calls <code>ApiService.validateToken()</code> (a lightweight <code>GET /api/users/profile</code> with 10s timeout) before routing — a stale/expired token sends the user to login instead of the broken Home.</li>
+<li><strong>Release build recipe for phones:</strong> <code>flutter build apk --release --dart-define=API_URL=http://&lt;PC-LAN-IP&gt;:8080</code> — the APK talks to the backend running on your PC over the same WiFi.</li>
+</ul>
+<h3 id="how-to-run-everything-pc-phone-on-same-wifi">How to run everything (PC + phone on same WiFi)</h3>
+<pre><code class="language-bash"># 1) Start backend + DB in Docker (laptop must stay on)
+cd dailyroutine_Backend
+docker compose up -d --build      # postgres :5432, app :8080
+
+# 2) Find your PC's LAN IP (Windows)
+Get-NetIPConfiguration | ? { $_.IPv4DefaultGateway -and $_.NetAdapter.Status -eq 'Up' }
+
+# 3) Build phone APK pointing at that IP
+cd dailyroutine_Frontend
+flutter build apk --release --dart-define=API_URL=http://&lt;LAN-IP&gt;:8080
+
+# 4) Install on phone (transfer app-release.apk, or via USB debugging):
+flutter install -d &lt;device-id&gt; --dart-define=API_URL=http://&lt;LAN-IP&gt;:8080
+</code></pre>
+<blockquote>
+<p>⚠️ <strong>No hosting means:</strong> the backend runs on your PC. If the laptop is off, or the phone is on mobile data / a different WiFi, the app can't load anything. This is by design — real always-available hosting requires renting a server.</p>
+</blockquote>
+<hr>
+<h2 id="v2-changelog-ui-revamp-2026-08-14">v2 changelog (UI revamp, 2026-08-14)</h2>
+<p>This release is a <strong>frontend-only refresh</strong> that introduces a real design system. The API, data model, and business rules are unchanged.</p>
+<h3 id="whats-new_1">What's new</h3>
+<ul>
+<li><code>lib/theme/app_theme.dart</code> — refactored Material 3 theme with explicit tokens (<code>AppColors</code>, <code>AppSpacing</code>), gradient tokens, dark-mode parity, and tuned component themes (cards, inputs, buttons, snackbars, dialogs, chips, navigation).</li>
+<li>New reusable widgets in <code>lib/widgets/</code>:</li>
+<li><code>glass_card.dart</code> — <code>GlassCard</code> and <code>InsetTile</code>.</li>
+<li><code>gradient_pill.dart</code> — <code>GradientPill</code> + <code>GradientPill.tonal</code>.</li>
+<li><code>section_header.dart</code> — <code>SectionHeader</code>.</li>
+<li><code>empty_state.dart</code> — <code>EmptyState</code> + <code>SkeletonTile</code>.</li>
+<li><code>animated_counter.dart</code> — <code>AnimatedCounter</code> + <code>ProgressRing</code>.</li>
+<li><code>week_strip.dart</code> — <code>WeekStrip</code>.</li>
+<li><code>reflection_dialog.dart</code> — shared honesty-moment dialog (was a private class inside <code>dashboard_screen.dart</code>).</li>
+<li>Screens rebuilt against the new system: dashboard, tasks, habits, focus, analytics, profile, leaderboard, store, add/edit task sheet, login, register, splash, home shell.</li>
+<li>Polish: animated counters on stats, gradient hero banners everywhere (streak, daily challenge, gems wallet, leaderboard league), animated progress rings, polished dark mode, skeleton loaders, smarter responsive navigation, and a brand splash animation.</li>
+</ul>
+<h3 id="what-did-not-change">What did NOT change</h3>
+<ul>
+<li>All HTTP endpoints, JWT auth, request/response shapes — none touched.</li>
+<li>The data model and persistence layer — none touched.</li>
+<li>The honesty / anti-cheat logic (30-second completion nudge) — unchanged. The new <code>ReflectionDialog</code> is a pure UI extraction.</li>
+</ul>
+<h3 id="why-this-matters-for-future-work">Why this matters for future work</h3>
+<ul>
+<li><strong>Compose, don't reinvent.</strong> New screens should be built from the widgets in <code>lib/widgets/</code>. If you need a new visual pattern, add it as a primitive and reference it in the docs.</li>
+<li><strong>Token discipline.</strong> Colors and radii come from <code>AppColors</code> / <code>AppSpacing</code>. Avoid hardcoded hex values or ad-hoc gradients outside <code>app_theme.dart</code>.</li>
+<li><strong>Reflection is shared.</strong> Both Dashboard (daily challenge) and Tasks (task completion) call <code>ReflectionDialog.show(...)</code>. Don't duplicate that UI in a new place — reuse it.</li>
+</ul>
+<hr>
+<h2 id="table-of-contents">Table of Contents</h2>
+<ol>
+<li><a href="#1-what-this-document-is">What this document is</a></li>
+<li><a href="#2-project-overview--mission">Project overview &amp; mission</a></li>
+<li><a href="#3-architecture-at-a-glance">Architecture at a glance</a></li>
+<li><a href="#4-tech-stack">Tech stack</a></li>
+<li><a href="#5-repository-layout">Repository layout</a></li>
+<li><a href="#6-backend-deep-dive">Backend deep-dive</a></li>
+<li><a href="#7-frontend-deep-dive">Frontend deep-dive</a></li>
+<li><a href="#8-data-model">Data model</a></li>
+<li><a href="#9-authentication-flow">Authentication flow</a></li>
+<li><a href="#10-business-rules-the-game">Business rules (the game)</a></li>
+<li><a href="#11-endpoints-reference">Endpoints reference</a></li>
+<li><a href="#12-gotchas--lessons-learned">Gotchas &amp; lessons learned</a></li>
+<li><a href="#13-how-to-add-a-feature-end-to-end">How to add a feature end-to-end</a></li>
+<li><a href="#14-how-to-build-run--test">How to build, run &amp; test</a></li>
+<li><a href="#15-documentation-sync-rule">Documentation sync rule</a></li>
+</ol>
+<hr>
+<h2 id="1-what-this-document-is">1. What this document is</h2>
+<p>A KT doc captures <em>how the system actually works</em> so a new developer can pick it up fast: file map, data flow, business rules, security, and the traps we already hit. It is <strong>not</strong> the user manual and <strong>not</strong> the setup guide — it's the "how does it really work" guide.</p>
+<hr>
+<h2 id="2-project-overview-mission">2. Project overview &amp; mission</h2>
+<p><strong>Mission:</strong> make people <em>productive</em> and give them something to <em>look forward to</em> in their life goals. The app turns daily habits, tasks, challenges and focus sessions into a friendly game of XP, gems, streaks and quests — encouraging rather than policing.</p>
+<p><strong>What it is:</strong> a full-stack web/mobile/desktop habit + task tracker.</p>
+<ul>
+<li><strong>Backend:</strong> Spring Boot REST API + PostgreSQL, JWT auth.</li>
+<li><strong>Frontend:</strong> Flutter (single codebase → web, Android, iOS, desktop).</li>
+</ul>
+<hr>
+<h2 id="3-architecture-at-a-glance">3. Architecture at a glance</h2>
+<pre><code>Flutter (Dart)  ──HTTP JSON + Bearer JWT──▶  Spring Boot API
+     │                                          │
+     │ SharedPreferences (token, theme)         │ Spring Security (JWT filter)
+     │                                          ├─ Controllers (thin, HTTP)
+     │                                          ├─ Services (business logic)
+     │                                          ├─ Repositories (Spring Data JPA)
+     │                                          └─ PostgreSQL
+</code></pre>
+<ul>
+<li><strong>No real "state management" library</strong> — Flutter uses <code>StatefulWidget</code> + <code>ValueNotifier</code> (<code>AppSettings.themeMode</code>). Simple and works.</li>
+<li><strong>All screens call <code>ApiService</code> static methods</strong>; each screen owns its own loading/error state.</li>
+<li><strong>Auth is stateless JWT</strong> (no server sessions).</li>
+</ul>
+<hr>
+<h2 id="4-tech-stack">4. Tech stack</h2>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Tech</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Backend</td>
+<td>Spring Boot 4.0.6, Java 21, Spring Security, JWT (<code>jjwt</code>), Lombok, Spring Data JPA/Hibernate, Maven</td>
+</tr>
+<tr>
+<td>Database</td>
+<td>PostgreSQL (<code>dailyroutine</code>) — <code>ddl-auto=update</code> (auto-schema)</td>
+</tr>
+<tr>
+<td>Frontend</td>
+<td>Flutter (Material 3), Dart, <code>http</code>, <code>shared_preferences</code>, ValueNotifier</td>
+</tr>
+<tr>
+<td>Frontend base URL</td>
+<td>Auto: web/desktop <code>localhost:8080</code>, Android emulator <code>10.0.2.2:8080</code>, or <code>--dart-define=API_URL=...</code></td>
+</tr>
+<tr>
+<td>Deploy</td>
+<td>Docker + docker-compose (backend+DB), or plain <code>mvn spring-boot:run</code> with a local PostgreSQL</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="5-repository-layout">5. Repository layout</h2>
+<pre><code>DailyRoutineApp/
+├── README.md                 # overview, setup, API, schemas
+├── USER_MANUAL.md            # user-facing manual
+├── KT_DOCUMENT.md            # this file
+├── dailyroutine_Backend/     # Spring Boot
+│   ├── Dockerfile            # multi-stage image build (v3)
+│   ├── docker-compose.yml    # postgres + app containers (v3)
+│   └── src/main/java/com/karthick/dailyroutine/
+│       ├── DailyroutineApplication.java
+│       ├── config/           # SecurityConfig, WebConfig (CORS), DataSeeder
+│       ├── controller/       # 10 REST controllers
+│       ├── dto/              # LoginRequest
+│       ├── entity/           # 8 JPA entities
+│       ├── repository/       # Spring Data repositories
+│       ├── security/         # JwtUtil, JwtFilter
+│       └── service/          # 8 service classes (business logic)
+└── dailyroutine_Frontend/    # Flutter
+    └── lib/
+        ├── main.dart         # entry + SplashScreen (auto-login)
+        ├── models/           # task, habit, badge, quest, leaderboard
+        ├── screens/          # 13 screens
+        ├── services/         # api_service.dart, app_settings.dart
+        ├── theme/            # app_theme.dart (light/dark)
+        └── widgets/          # celebration, quote_banner, stat_card, xp_bar
+</code></pre>
+<hr>
+<h2 id="6-backend-deep-dive">6. Backend deep-dive</h2>
+<h3 id="61-layer-responsibilities">6.1 Layer responsibilities</h3>
+<ul>
+<li><strong>Controllers</strong> — thin HTTP layer. Get the <code>Principal</code> (email), resolve the <code>User</code>, call a service, return DTO/maps. <strong>Do not put business logic here</strong> (the one exception is the anti-cheat nudge in <code>TaskController</code>).</li>
+<li><strong>Services</strong> — the brain: XP, streaks, quests, badges, leaderboard, challenges, habits, tasks.</li>
+<li><strong>Repositories</strong> — Spring Data JPA interfaces; derived queries where needed.</li>
+<li><strong>Entities</strong> — Lombok <code>@Getter/@Setter</code>, <code>@JsonIgnore</code> on <code>user</code> back-references to avoid infinite JSON recursion.</li>
+</ul>
+<h3 id="62-security-configsecurityconfigjava-security">6.2 Security (<code>config/SecurityConfig.java</code>, <code>security/</code>)</h3>
+<ul>
+<li><code>BCryptPasswordEncoder</code> for passwords.</li>
+<li><strong>Permitted without auth:</strong> <code>/api/auth/**</code> and <code>/api/users/register</code>.</li>
+<li><strong>Everything else</strong> requires <code>Authorization: Bearer &lt;token&gt;</code>.</li>
+<li><code>JwtFilter</code> skips <code>/api/auth/**</code>, parses JWT → sets a Spring <code>UsernamePasswordAuthenticationToken</code> with the <strong>email as principal</strong>. Controllers do <code>principal.getName()</code> to get the email.</li>
+<li><code>SessionCreationPolicy.STATELESS</code>; CSRF disabled; CORS open via <code>WebConfig</code> (all origins, all methods) for dev.</li>
+</ul>
+<blockquote>
+<p>⚠️ Note: there is <em>also</em> a plain <code>/api/users/login</code> that returns the raw token string, and <code>/api/auth/login</code> which returns JSON <code>{token: ...}</code>. The Flutter app uses <strong><code>/api/auth/login</code></strong>.</p>
+</blockquote>
+<h3 id="63-xp-gems-engine-servicexpservicejava">6.3 XP &amp; gems engine (<code>service/XpService.java</code>)</h3>
+<ul>
+<li><code>GEMS_PER_XP = 5</code> → <strong>1 gem per 5 XP</strong> (<code>amount / 5</code>).</li>
+<li><code>award(user, amount, source)</code> adds XP + gems to the user and writes an <code>XpLog</code> row (source + date).</li>
+<li>Sources used: <code>"TASK"</code>, <code>"CHALLENGE"</code>, <code>"HABIT"</code>, <code>"FOCUS"</code>, <code>"QUEST"</code>.</li>
+<li><code>todayXp</code>, <code>todayCount(userId, source)</code> (used by quest progress), <code>weeklyXp</code>, <code>weeklyRank</code>.</li>
+<li><strong>Leaderboard</strong> = weekly XP sum from <code>XpLog</code>, ordered desc, rank assigned sequentially.</li>
+<li><strong>Tier</strong> (lifetime XP): BRONZE &lt;300 · SILVER ≥300 · GOLD ≥800 · SAPPHIRE ≥1600 · RUBY ≥3000 · EMERALD ≥5000 · DIAMOND ≥8000.</li>
+</ul>
+<h3 id="64-streak-engine-servicestreakservicejava">6.4 Streak engine (<code>service/StreakService.java</code>)</h3>
+<p><code>updateStreak(userId)</code> logic (called when a challenge is completed):
+- No previous completion → streak = 1.
+- Completed today already → no change.
+- Yesterday → <code>currentStreak + 1</code>.
+- Missed ≥1 day → <strong>if <code>streakFreezes &gt; 0</code>, consume one freeze and keep the streak</strong> (sets <code>freezeUsed=true</code>); else reset to 1.
+- Always updates <code>longestStreak</code> and <code>lastCompletedDate</code>.</p>
+<blockquote>
+<p>⚠️ <strong>Gotcha:</strong> streak only advances via the daily <strong>challenge</strong> completion (<code>DailyChallengeController</code>), not via tasks/habits.</p>
+</blockquote>
+<h3 id="65-quests-servicequestservicejava">6.5 Quests (<code>service/QuestService.java</code>)</h3>
+<ul>
+<li>4 quests per day, auto-created on first fetch (<code>ensureQuests</code>): <strong>TASKS</strong>(3), <strong>HABITS</strong>(2), <strong>XP</strong>(30), <strong>CHALLENGE</strong>(1).</li>
+<li>Progress is derived live from <code>XpLog</code> counts (<code>todayCount</code> / <code>todayXp</code>) — no stored progress.</li>
+<li><code>rewardGems = rewardXp / 5</code>.</li>
+<li><code>claim()</code> guards: own quest, not already claimed, progress ≥ target. Then awards XP (source <code>"QUEST"</code>).</li>
+</ul>
+<h3 id="66-badges-servicebadgeservicejava">6.6 Badges (<code>service/BadgeService.java</code>)</h3>
+<p>10 badges, computed <strong>live</strong> on profile fetch (not stored): First Task, Task Rookie(10), Task Master(50), On Fire(3-day), Unstoppable(7-day), Legendary(30-day), Rising Star(lvl5), Superstar(lvl10), Habit Builder, Consistent(10 check-ins).</p>
+<h3 id="67-anti-cheat-honesty">6.7 Anti-cheat &amp; honesty</h3>
+<ul>
+<li><strong>Nudge:</strong> a task cannot be completed within <strong>30 seconds</strong> of creation (<code>TaskController</code>, <code>MIN_REAL_WORK = Duration.ofSeconds(30)</code>) → returns HTTP <strong>409</strong> with a friendly message. The Flutter <code>completeTask</code> maps 409 → snackbar.</li>
+<li><strong>Honesty moment:</strong> completing a <strong>challenge</strong> or <strong>task</strong> can carry a one-line reflection:</li>
+<li>Challenge: <code>PUT /api/challenges/{id}/complete</code> body <code>{"reflection": "..."}</code> → stored on <code>UserDailyChallenge.reflection</code>.</li>
+<li>Task: <code>PUT /api/tasks/{id}/complete</code> body <code>{"completionNote": "..."}</code> → stored on <code>Task.completionNote</code>.</li>
+<li>These notes are private and surface in <strong>Profile → Recent Wins</strong> (last 14 days) — see <code>UserController.getProfile</code> which merges challenge reflections + task notes, sorted by date desc.</li>
+</ul>
+<h3 id="68-challenges-seeding">6.8 Challenges &amp; seeding</h3>
+<ul>
+<li><code>DataSeeder</code> seeds 12 daily challenges only if the table is empty.</li>
+<li><code>DailyChallengeService.assignDailyChallenge</code> picks/creates today's <code>UserDailyChallenge</code> per user.</li>
+<li>Completing → +20 XP (source <code>"CHALLENGE"</code>), streak update, optional reflection.</li>
+</ul>
+<hr>
+<h2 id="7-frontend-deep-dive">7. Frontend deep-dive</h2>
+<h3 id="71-entry-navigation">7.1 Entry &amp; navigation</h3>
+<ul>
+<li><code>main.dart</code>: <code>AppSettings.load()</code> (theme), then <code>SplashScreen</code> reads <code>SharedPreferences["token"]</code> → <strong>validates it via <code>ApiService.validateToken()</code> (v3)</strong> → routes to <code>HomeShell</code> (valid token) or <code>LoginScreen</code> (none/expired). Uses a 500ms fade <code>PageRouteBuilder</code>.</li>
+<li><code>home_shell.dart</code>: responsive shell. <strong>≥900px wide → <code>NavigationRail</code> with all 8 tabs</strong>; otherwise a <strong>bottom nav with 5</strong> (Home, Tasks, Habits, Focus, Profile). Tabs live in an <strong><code>IndexedStack</code></strong> (state preserved across tab switches). Screens get <code>GlobalKey</code>s so the shell can trigger reloads (<code>loadAll()</code>, <code>loadProfile()</code>, <code>load()</code>) when selected. <strong>Listens to <code>ApiService.sessionExpired</code> (v3)</strong> and auto-navigates to Login when the token dies mid-session.</li>
+</ul>
+<p>Tab indexes: <code>0 Home, 1 Tasks, 2 Habits, 3 Focus, 4 Analytics, 5 Profile, 6 Leaderboard, 7 Store</code>.</p>
+<h3 id="72-api-service-servicesapi_servicedart">7.2 API service (<code>services/api_service.dart</code>)</h3>
+<ul>
+<li><strong>All</strong> backend calls go through static methods here. <code>_authHeaders()</code> attaches <code>Bearer &lt;token&gt;</code>.</li>
+<li>Adaptive <code>baseUrl</code> (see tech stack).</li>
+<li><strong>Every authenticated request goes through <code>_send(...)</code></strong> (v3): on HTTP <strong>401</strong> it removes the stored token and sets <code>ApiService.sessionExpired = true</code>. Screens get their safe defaults (empty list / null / false); the shell reacts to the notifier and bounces to Login.</li>
+<li><code>completeTask(id, {note})</code> sends <code>{"completionNote": note}</code> and maps <strong>409 → <code>{success:false, message}</code></strong> so the UI shows the nudge snackbar.</li>
+<li><code>validateToken()</code> (v3) — used by the splash screen to reject a stale token at startup.</li>
+<li>Everything wrapped in try/catch → returns safe defaults (empty list / null / false) instead of throwing.</li>
+</ul>
+<h3 id="73-models">7.3 Models</h3>
+<p><code>Task</code> (has <code>completionNote</code>), <code>Habit</code>, <code>Badge</code>, <code>DailyQuest</code>, leaderboard models — each with <code>fromJson</code> and <code>copyWith</code>. <strong>When you add a backend field, update the model here.</strong></p>
+<h3 id="74-theme-themeapp_themedart">7.4 Theme (<code>theme/app_theme.dart</code>)</h3>
+<p><code>AppTheme.light()</code> / <code>AppTheme.dark()</code> with explicit design tokens:</p>
+<ul>
+<li><strong><code>AppColors</code></strong> — brand seed (<code>primary</code>, <code>secondary</code>, <code>tertiary</code>), status (<code>success</code>, <code>warning</code>, <code>danger</code>, <code>info</code>), streak palette (<code>streakOrange</code>, <code>streakAmber</code>), neutrals (<code>lightBg</code>, <code>darkBg</code>, <code>lightCard</code>, <code>darkCard</code>), and a handful of named gradients (<code>primaryGradient</code>, <code>sunsetGradient</code>, <code>successGradient</code>, <code>oceanGradient</code>, <code>glassOverlay</code>).</li>
+<li><strong><code>AppSpacing</code></strong> — <code>xs</code> → <code>xxl</code>, radius scale (<code>radiusS</code> → <code>radiusXL</code>, plus <code>radiusPill</code>), and motion durations (<code>fast</code>, <code>medium</code>, <code>slow</code>).</li>
+<li><strong>Material 3</strong> — <code>useMaterial3: true</code>, full component themes (app bar, card, navigation bar, navigation rail, input, elevated/filled/outlined/text buttons, FAB, snackbar, dialog, divider, chip, list tile, switch, progress indicator, tooltip, page transitions).</li>
+</ul>
+<p><code>AppSettings.themeMode</code> (ValueNotifier) drives <code>MaterialApp.themeMode</code> via <code>ValueListenableBuilder</code>.</p>
+<h3 id="75-reusable-widgets">7.5 Reusable widgets</h3>
+<p>Compose new screens from these primitives — they exist so the visual language stays consistent:</p>
+<ul>
+<li><strong><code>glass_card.dart</code></strong> — <code>GlassCard</code> (tinted/gradient surface with optional hero shadow) and <code>InsetTile</code> (sub-surface inside a hero card).</li>
+<li><strong><code>gradient_pill.dart</code></strong> — <code>GradientPill</code> (gradient fill) and <code>GradientPill.tonal</code> (soft tinted chip).</li>
+<li><strong><code>section_header.dart</code></strong> — <code>SectionHeader</code> with title, subtitle, icon bubble, and trailing widget.</li>
+<li><strong><code>empty_state.dart</code></strong> — <code>EmptyState</code> (emoji/illustration + title + message + CTA) and <code>SkeletonTile</code> (shimmering loader).</li>
+<li><strong><code>animated_counter.dart</code></strong> — <code>AnimatedCounter</code> (tweened numeric) and <code>ProgressRing</code> (animated radial ring with gradient fill).</li>
+<li><strong><code>week_strip.dart</code></strong> — <code>WeekStrip</code> — 7-day habit indicator with today highlight.</li>
+<li><strong><code>reflection_dialog.dart</code></strong> — shared honesty-moment dialog used by both Dashboard (daily challenge) and Tasks (task completion).</li>
+<li><strong><code>celebration.dart</code></strong> — full-screen confetti-style celebration dialog.</li>
+<li><strong><code>quote_banner.dart</code></strong> — daily motivational quote with decorative quote-mark watermark.</li>
+<li><strong><code>stat_card.dart</code></strong> — stat card with animated counter and tinted icon bubble.</li>
+<li><strong><code>xp_bar.dart</code></strong> — gradient level/XP hero card with animated progress and percent label.</li>
+</ul>
+<h3 id="76-screens-data-mapping">7.6 Screens → data mapping</h3>
+<table>
+<thead>
+<tr>
+<th>Screen</th>
+<th>Loads from</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dashboard</td>
+<td>challenges/today, streak, users/profile, quests/today</td>
+</tr>
+<tr>
+<td>Tasks</td>
+<td>tasks (+ stats)</td>
+</tr>
+<tr>
+<td>Habits</td>
+<td>habits (+ weekly strip)</td>
+</tr>
+<tr>
+<td>Focus</td>
+<td>self-contained timer → awards XP via <code>PUT /api/users/xp</code></td>
+</tr>
+<tr>
+<td>Analytics</td>
+<td>analytics/weekly</td>
+</tr>
+<tr>
+<td>Profile</td>
+<td>users/profile, badges, recentWins</td>
+</tr>
+<tr>
+<td>Leaderboard</td>
+<td>leaderboard</td>
+</tr>
+<tr>
+<td>Store</td>
+<td>users/profile (gems) → avatar/streak-freeze actions</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="8-data-model">8. Data model</h2>
+<table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Key fields</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>users</code></td>
+<td>id, name, email, password (BCrypt), xp, gems, xp_goal, streak_freezes, avatar</td>
+<td></td>
+</tr>
+<tr>
+<td><code>tasks</code></td>
+<td>id, user_id, title, description, category, priority, completed, completed_at, created_at, <strong>completion_note</strong></td>
+<td><code>created_at</code> drives anti-cheat</td>
+</tr>
+<tr>
+<td><code>habits</code></td>
+<td>id, user_id, name, icon</td>
+<td>+ <code>habit_check_ins</code> (element collection of dates)</td>
+</tr>
+<tr>
+<td><code>streaks</code></td>
+<td>id, user_id, current_streak, longest_streak, last_completed_date, freeze_used</td>
+<td>one per user</td>
+</tr>
+<tr>
+<td><code>daily_challenges</code></td>
+<td>id, title, description, difficulty, xp_reward</td>
+<td>seeded</td>
+</tr>
+<tr>
+<td><code>user_daily_challenges</code></td>
+<td>id, user_id, challenge_id, completed, date, <strong>reflection</strong></td>
+<td>per user per day</td>
+</tr>
+<tr>
+<td><code>daily_quests</code></td>
+<td>id, user_id, type, title, target, reward_xp, reward_gems, quest_date, claimed</td>
+<td>generated per day</td>
+</tr>
+<tr>
+<td><code>xp_logs</code></td>
+<td>id, user_id, amount, source, log_date, created_at</td>
+<td>source of truth for XP/leaderboard/quests</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><code>ddl-auto=update</code> creates/alters columns automatically — no migration scripts. Fine for dev; for prod, introduce Flyway/Liquibase.</p>
+</blockquote>
+<hr>
+<h2 id="9-authentication-flow">9. Authentication flow</h2>
+<ol>
+<li>User registers → <code>POST /api/users/register</code> → <code>UserService.registerUser</code> (BCrypt-encodes password, creates Streak row).</li>
+<li>Login → <code>POST /api/auth/login</code> → returns <code>{token}</code> (JWT, subject = email, <strong>~1h expiry</strong>).</li>
+<li>App stores token in <code>SharedPreferences["token"]</code>.</li>
+<li>Every API call sends <code>Authorization: Bearer &lt;token&gt;</code> (through <code>_send</code>, v3).</li>
+<li><code>JwtFilter</code> validates token → sets principal = email.</li>
+<li>Controllers resolve the real user via <code>userRepository.findByEmail(principal.getName())</code>.</li>
+<li><strong>On expiry (v3):</strong> backend returns 401 → <code>_send</code> clears the token + fires <code>sessionExpired</code> → <code>HomeShell</code> redirects to Login. Startup: <code>validateToken()</code> sends a probe request; expired tokens go to Login instead of a broken Home.</li>
+</ol>
+<hr>
+<h2 id="10-business-rules-the-game">10. Business rules (the game)</h2>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>XP</th>
+<th>Gems</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Complete task</td>
+<td>+10</td>
+<td>+2</td>
+</tr>
+<tr>
+<td>Complete daily challenge</td>
+<td>+20</td>
+<td>+2</td>
+</tr>
+<tr>
+<td>Habit check-in</td>
+<td>+5</td>
+<td>+1</td>
+</tr>
+<tr>
+<td>Focus session (25 min)</td>
+<td>+15</td>
+<td>+3</td>
+</tr>
+<tr>
+<td>Claim quest</td>
+<td>quest.rewardXp</td>
+<td>rewardXp/5</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Level = <code>xp / 100 + 1</code>.</li>
+<li>Gems = <code>xpDelta / 5</code> per award (not cumulative-balance math).</li>
+<li>Daily XP goal clamp: 5–200 (<code>PUT /api/users/xp-goal</code>).</li>
+<li>Streak freeze cost: <strong>20 gems</strong> (<code>POST /api/users/streak-freeze</code>).</li>
+<li>Quest progress is <strong>recomputed</strong> from <code>XpLog</code>, never stored.</li>
+</ul>
+<hr>
+<h2 id="11-endpoints-reference">11. Endpoints reference</h2>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Auth</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>POST</td>
+<td><code>/api/auth/login</code></td>
+<td>—</td>
+<td>Login → <code>{token}</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/users/register</code></td>
+<td>—</td>
+<td>Register user</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/users/profile</code></td>
+<td>✅</td>
+<td>Stats, XP, gems, badges, recentWins</td>
+</tr>
+<tr>
+<td>PUT</td>
+<td><code>/api/users/xp</code></td>
+<td>✅</td>
+<td>Award XP (body <code>{amount}</code>) — used by focus timer</td>
+</tr>
+<tr>
+<td>PUT</td>
+<td><code>/api/users/xp-goal</code></td>
+<td>✅</td>
+<td>Set goal (body <code>{goal}</code>)</td>
+</tr>
+<tr>
+<td>PUT</td>
+<td><code>/api/users/avatar</code></td>
+<td>✅</td>
+<td>Set avatar (body <code>{avatar}</code>)</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/users/streak-freeze</code></td>
+<td>✅</td>
+<td>Buy freeze (20 gems)</td>
+</tr>
+<tr>
+<td>GET/POST/PUT/DELETE</td>
+<td><code>/api/tasks[/{id}][/complete][/stats]</code></td>
+<td>✅</td>
+<td>Task CRUD + complete (+nudge, +note)</td>
+</tr>
+<tr>
+<td>GET/POST/PUT/DELETE</td>
+<td><code>/api/habits[/{id}][/checkin]</code></td>
+<td>✅</td>
+<td>Habit CRUD + check-in</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/challenges/today</code></td>
+<td>✅</td>
+<td>Today's challenge</td>
+</tr>
+<tr>
+<td>PUT</td>
+<td><code>/api/challenges/{id}/complete</code></td>
+<td>✅</td>
+<td>Complete (+reflection, streak)</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/quests/today</code></td>
+<td>✅</td>
+<td>Today's quests + progress</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/quests/{id}/claim</code></td>
+<td>✅</td>
+<td>Claim quest reward</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/leaderboard</code></td>
+<td>✅</td>
+<td>Weekly ranking + my tier</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/streak</code> / POST <code>/api/streak/update</code></td>
+<td>✅</td>
+<td>Streak read / update</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/analytics/weekly</code></td>
+<td>✅</td>
+<td>7-day chart data</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="12-gotchas-lessons-learned">12. Gotchas &amp; lessons learned</h2>
+<ol>
+<li><strong>FAB hero-tag collision (web crash):</strong> two <code>FloatingActionButton</code>s on different tabs shared the default hero tag → app crashed at startup with "multiple heroes share the same tag". <strong>Fix:</strong> give each a unique <code>heroTag</code> (<code>tasks_fab</code>, <code>habits_fab</code>).</li>
+<li><strong>Gradient login crash:</strong> the login screen's gradient <code>Container</code> must not overflow; keep <code>SafeArea</code>/scrollable layout. Render-test on web after theme changes.</li>
+<li><strong>JWT principal = email:</strong> always <code>findByEmail(principal.getName())</code> — never trust a numeric id from the client.</li>
+<li><strong>JSON quoting when curling from PowerShell:</strong> inline <code>-d "{...}"</code> gets mangled by PowerShell → use <code>--data "@file.json"</code> or the Write tool. Backend returns 400 "JSON parse error" otherwise (looks like an app bug — it isn't).</li>
+<li><strong><code>Invoke-WebRequest</code> is unusable in non-interactive shells</strong> (it prompts). Use <code>curl.exe</code>.</li>
+<li><strong>Quest/XP math is derived from <code>XpLog</code>:</strong> don't try to "store progress" — recompute.</li>
+<li><strong>Streak only advances on challenge completion</strong> — tasks/habits don't touch <code>updateStreak</code>. Intentional, but easy to forget.</li>
+<li><strong><code>ddl-auto=update</code></strong> is dev-only. New entity fields will alter the table automatically; for production, add migrations.</li>
+<li><strong>Reflection/note fields are optional</strong> — the UI always offers Skip, and empty bodies (<code>{}</code>) must not crash controllers (use <code>@RequestBody(required=false)</code>).</li>
+<li><strong>Windows dev:</strong> kill leftover listeners on 8080 before restarting (<code>Get-NetTCPConnection -LocalPort 8080</code>), and kill <code>flutter_tools</code> dart processes after aborted <code>flutter run</code>.</li>
+<li><strong>JWT expires after 1 hour and the app never refreshed it → "everything silently broken"</strong> (home renders, but profile/tasks/add all fail). <strong>Fix (v3):</strong> all requests go through <code>_send</code> which detects 401, clears the token, and fires <code>ApiService.sessionExpired</code>; <code>HomeShell</code> redirects to Login; the splash screen probes the token at startup. Rebuild the app after any change to this logic.</li>
+<li><strong>Phone can't reach the backend?</strong> Check, in order: (1) phone is on the <strong>same WiFi</strong> as the PC (not mobile data), (2) the PC is on and <code>docker compose ps</code> shows <code>dailyroutine-app</code> running, (3) the APK was built with <code>--dart-define=API_URL=http://&lt;PC-LAN-IP&gt;:8080</code> (a debug/emulator APK points to <code>10.0.2.2</code> and won't work on a phone), (4) <code>http://&lt;PC-LAN-IP&gt;:8080</code> opens in the phone's browser — if not, the router's <strong>client/AP isolation</strong> is blocking device-to-device traffic.</li>
+<li><strong>Emulator LMK kills the app after ~5s:</strong> the default AVD has only 2 GB RAM; a debug APK (~290 MB RSS) gets force-killed by Android's low-memory killer ("min watermark is breached"). <strong>Fix:</strong> raise <code>hw.ramSize</code> in the AVD's <code>config.ini</code> (e.g. 4096) and restart the emulator, or run a release build.</li>
+<li><strong>Port 8080 already bound?</strong> A stale Spring Boot instance (from the IDE or an earlier <code>mvn spring-boot:run</code>) holds it. Kill the <code>java</code> PID from <code>netstat -ano | findstr ":8080"</code> before <code>docker compose up</code>. The Docker container binds <code>0.0.0.0:8080</code>, so it must be free on the host.</li>
+<li><strong>Docker Desktop firewall:</strong> Docker's own "Docker Desktop Backend" allow-rule is program-scoped and Public-profile-only. If the phone browser can't reach the PC but the PC itself can, add an inbound allow rule for TCP 8080 (or check router client isolation) — <code>netsh advfirewall firewall add rule name="dailyroutine" dir=in action=allow protocol=TCP localport=8080</code> (admin).</li>
+</ol>
+<hr>
+<h2 id="13-how-to-add-a-feature-end-to-end">13. How to add a feature end-to-end</h2>
+<p>Example: <em>"Add a 'notes' field to habits."</em></p>
+<ol>
+<li><strong>Backend entity</strong> <code>Habit.java</code> → add <code>private String notes;</code> (Lombok generates accessors; column auto-created).</li>
+<li><strong>Service</strong> <code>HabitService</code> → read/write it in update.</li>
+<li><strong>Controller</strong> → pass through in request body (it's already <code>@RequestBody Habit</code>).</li>
+<li><strong>Frontend model</strong> <code>habit_model.dart</code> → add field + <code>fromJson</code> + <code>copyWith</code>.</li>
+<li><strong>Screen</strong> → form field + display.</li>
+<li><strong>API service</strong> → include field in the JSON payload.</li>
+<li><strong>Verify:</strong> <code>mvn -q compile</code>, <code>flutter analyze</code>, <code>flutter build web</code>; live smoke test with curl files (register → login → exercise the endpoint).</li>
+<li><strong>Docs:</strong> update <code>USER_MANUAL.md</code> (users) + <code>README.md</code> (devs) + this KT doc if architecture changed.</li>
+</ol>
+<hr>
+<h2 id="14-how-to-build-run-test">14. How to build, run &amp; test</h2>
+<pre><code class="language-bash"># Backend — Docker (recommended, v3)
+cd dailyroutine_Backend
+docker compose up -d --build     # http://localhost:8080
+docker compose logs -f app       # follow logs
+docker compose down              # stop (DB data persists in named volume)
+
+# Backend — plain Maven (needs local PostgreSQL on 5432)
+mvn clean install
+mvn spring-boot:run              # http://localhost:8080
+
+# Frontend (web)
+cd dailyroutine_Frontend
+flutter pub get
+flutter run -d chrome
+flutter build web
+
+# Frontend (Android phone APK, v3)
+flutter build apk --release --dart-define=API_URL=http://&lt;PC-LAN-IP&gt;:8080
+
+# Static checks
+flutter analyze
+</code></pre>
+<p><strong>Smoke-test playbook (live server):</strong>
+1. Ensure port 8080 is free (kill stale <code>java</code>/listener on 8080 first — gotcha #14).
+2. <code>curl -s --data "@register.json" POST /api/users/register</code> (email unique per run).
+3. Login → capture token → call profile/xp/quests/leaderboard with <code>Authorization: Bearer &lt;token&gt;</code>.
+4. Tasks: create → immediate complete expects <strong>409 nudge</strong> → wait 30s → complete with <code>completionNote</code> → confirm note in profile <code>recentWins</code>.
+5. <strong>Expired-token test (v3):</strong> log in, note the token, wait for expiry (or fake it), then call any authed endpoint → expect 401 → app should clear the token and land on Login on next interaction.
+6. Kill the 8080 listener + leftover dart/java processes when done.</p>
+<hr>
+<h2 id="15-documentation-sync-rule">15. Documentation sync rule</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Audience</th>
+<th>When to update</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>README.md</code></td>
+<td>developers</td>
+<td>setup, API, endpoints, schemas, key fixes</td>
+</tr>
+<tr>
+<td><code>USER_MANUAL.md</code></td>
+<td>end users</td>
+<td>any feature/rule/UI change</td>
+</tr>
+<tr>
+<td><code>KT_DOCUMENT.md</code></td>
+<td>onboarding devs</td>
+<td>architecture, flow, gotchas changes</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Every code change that touches behavior → update the user manual; every structural/API change → update README; anything architectural or new gotcha → update this KT doc.</strong></p>
+<h3 id="151-adding-a-ui-feature-v2-conventions">15.1 Adding a UI feature (v2 conventions)</h3>
+<ol>
+<li>Look first in <code>lib/widgets/</code> — does a primitive already cover this? If yes, compose it.</li>
+<li>If you need a new visual pattern, add it as a primitive in <code>lib/widgets/</code> with explicit tokens from <code>AppColors</code> / <code>AppSpacing</code>. Do <strong>not</strong> introduce new raw hex colors or ad-hoc gradients in screens.</li>
+<li>Update <code>USER_MANUAL.md</code> (user-visible change) and <code>README.md</code> (if the file map / API / schemas shift) alongside the code change.</li>
+<li>Re-run <code>flutter analyze</code> before committing.</li>
+</ol>
+
+  <div class="footer">DailyRoutineApp &middot; Knowledge Transfer Document &middot; Version 3.0 &middot; Generated 2026-08-16</div>
+</div>
+</body>
+</html>
